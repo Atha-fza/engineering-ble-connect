@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLE Connect — Engineering-BLE</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090d16;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: #38bdf8;
+    }
+    .status {
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #1f2937;
+      color: #f87171;
+    }
+    .connected .badge {
+      color: #4ade80;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #0284c7;
+      color: #ffffff;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .log {
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: #9ca3af;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Engineering-BLE</h1>
+    <div id="statusWrap" class="status">Status: <span id="statusBadge" class="badge">Terputus</span></div>
+    <button id="connectBtn">Hubungkan Bluetooth</button>
+    <div id="logText" class="log">Buka lewat Google Chrome (HTTPS / localhost) lalu tekan tombol di atas.</div>
+  </div>
+
+  <script>
+    const DEVICE_NAME = "Engineering-BLE";
+    const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const CHAR_TOGGLE_UUID = "6e400004-b5a3-f393-e0a9-e50e24dcca9e";
+
+    let deviceRef = null;
+    let toggleChar = null;
+
+    const statusWrap = document.getElementById("statusWrap");
+    const statusBadge = document.getElementById("statusBadge");
+    const connectBtn = document.getElementById("connectBtn");
+    const logText = document.getElementById("logText");
+
+    function updateUi(isConnected, nameText = DEVICE_NAME) {
+      statusWrap.classList.toggle("connected", isConnected);
+      statusBadge.textContent = isConnected ? "Terhubung" : "Terputus";
+      connectBtn.textContent = isConnected ? "Putuskan Bluetooth" : "Hubungkan Bluetooth";
+      logText.textContent = isConnected
+        ? `Tersambung ke ${nameText}.`
+        : "Belum tersambung ke perangkat BLE.";
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      if (deviceRef && deviceRef.gatt.connected) {
+        deviceRef.gatt.disconnect();
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        logText.textContent = "Browser tidak mendukung Web Bluetooth. Gunakan Google Chrome.";
+        return;
+      }
+
+      try {
+        logText.textContent = `Mencari ${DEVICE_NAME}...`;
+        deviceRef = await navigator.bluetooth.requestDevice({
+          filters: [{ name: DEVICE_NAME }],
+          optionalServices: [SERVICE_UUID]
+        });
+
+        deviceRef.addEventListener("gattserverdisconnected", () => {
+          toggleChar = null;
+          updateUi(false);
+        });
+
+        const server = await deviceRef.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        toggleChar = await service.getCharacteristic(CHAR_TOGGLE_UUID);
+
+        updateUi(true, deviceRef.name || DEVICE_NAME);
+      } catch (error) {
+        logText.textContent = `Gagal / Dibatalkan: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
