@@ -167,7 +167,6 @@
     }
 
     .btn-toggle {
-      grid-column: 1 / -1;
       border-color: rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.12);
     }
@@ -218,9 +217,14 @@
     </button>
 
     <div class="controls-grid">
+      <button id="btnBefore" class="ctrl-btn" type="button" disabled>
+        <span>BEFORE MODE</span>
+        <small>Kirim "B" • Mode Sebelumnya</small>
+      </button>
+
       <button id="btnNext" class="ctrl-btn" type="button" disabled>
         <span>NEXT MODE</span>
-        <small>Kirim "N" • Ganti Mode</small>
+        <small>Kirim "N" • Mode Berikutnya</small>
       </button>
 
       <button id="btnClick" class="ctrl-btn btn-click" type="button" disabled>
@@ -230,7 +234,7 @@
 
       <button id="btnToggle" class="ctrl-btn btn-toggle" type="button" disabled>
         <span>TOGGLE LAYAR</span>
-        <small>Kirim "TOGGLE" • Layar &amp; Backlight ON/OFF</small>
+        <small>Kirim "TOGGLE" • Layar ON/OFF</small>
       </button>
     </div>
 
@@ -252,6 +256,7 @@
     let toggleChar = null;
 
     const btnConnect  = document.getElementById("btnConnect");
+    const btnBefore   = document.getElementById("btnBefore");
     const btnNext     = document.getElementById("btnNext");
     const btnClick    = document.getElementById("btnClick");
     const btnToggle   = document.getElementById("btnToggle");
@@ -266,6 +271,7 @@
     function setConnectedState(connected) {
       statusBadge.classList.toggle("connected", connected);
       statusText.textContent = connected ? "Terhubung" : "Terputus";
+      btnBefore.disabled = !connected;
       btnNext.disabled = !connected;
       btnClick.disabled = !connected;
       btnToggle.disabled = !connected;
@@ -340,6 +346,7 @@
       }
     });
 
+    btnBefore.addEventListener("click", () => sendCommand("B"));
     btnNext.addEventListener("click", () => sendCommand("N"));
     btnClick.addEventListener("click", () => sendCommand("K"));
     btnToggle.addEventListener("click", () => sendCommand("TOGGLE"));
