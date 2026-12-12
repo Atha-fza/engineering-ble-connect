@@ -14,7 +14,6 @@
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
     }
 
     * {
@@ -55,7 +54,6 @@
     .title {
       font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
     }
 
     .subtitle {
@@ -101,43 +99,58 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
       margin-bottom: 18px;
-    }
-
-    .btn-connect:hover {
-      opacity: 0.95;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .btn-connect:active {
       transform: scale(0.99);
     }
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .section {
       margin-bottom: 16px;
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
     .ctrl-btn {
-      padding: 15px 12px;
-      border-radius: 14px;
+      padding: 14px 10px;
+      border-radius: 12px;
       border: 1px solid var(--card-border);
       background: #1a253b;
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
     .ctrl-btn small {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 500;
       color: var(--muted);
       text-align: center;
@@ -162,29 +175,15 @@
       background: rgba(56, 189, 248, 0.1);
     }
 
-    .btn-dir:hover:not(:disabled) {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: rgba(56, 189, 248, 0.65);
-    }
-
     .btn-click {
       border-color: rgba(34, 197, 94, 0.45);
       background: rgba(34, 197, 94, 0.12);
     }
 
-    .btn-click:hover:not(:disabled) {
-      background: rgba(34, 197, 94, 0.22);
-      border-color: rgba(34, 197, 94, 0.7);
-    }
-
     .btn-toggle {
+      width: 100%;
       border-color: rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.12);
-    }
-
-    .btn-toggle:hover:not(:disabled) {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(245, 158, 11, 0.7);
     }
 
     .log-box {
@@ -195,16 +194,14 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem;
       color: #b8c7e0;
-      min-height: 44px;
+      min-height: 42px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .hint {
       margin-top: 12px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       line-height: 1.45;
     }
@@ -227,35 +224,43 @@
       Hubungkan BLE
     </button>
 
-    <div class="controls-grid">
-      <button id="btnLeft" class="ctrl-btn btn-dir" type="button" disabled>
-        <span>KIRI</span>
-        <small>Kirim "L" • Geser Kiri / Mode</small>
-      </button>
+    <div class="section">
+      <div class="group-title">Kontrol Game &amp; Aksi</div>
+      <div class="grid-3">
+        <button id="btnLeft" class="ctrl-btn btn-dir" type="button" disabled>
+          <span>KIRI</span>
+          <small>Kirim "L"</small>
+        </button>
 
-      <button id="btnRight" class="ctrl-btn btn-dir" type="button" disabled>
-        <span>KANAN</span>
-        <small>Kirim "R" • Geser Kanan / Mode</small>
-      </button>
+        <button id="btnClick" class="ctrl-btn btn-click" type="button" disabled>
+          <span>KLIK</span>
+          <small>Kirim "K"</small>
+        </button>
 
-      <button id="btnBefore" class="ctrl-btn" type="button" disabled>
-        <span>BEFORE MODE</span>
-        <small>Kirim "B" • Mode Sebelumnya</small>
-      </button>
+        <button id="btnRight" class="ctrl-btn btn-dir" type="button" disabled>
+          <span>KANAN</span>
+          <small>Kirim "R"</small>
+        </button>
+      </div>
+    </div>
 
-      <button id="btnNext" class="ctrl-btn" type="button" disabled>
-        <span>NEXT MODE</span>
-        <small>Kirim "N" • Mode Berikutnya</small>
-      </button>
+    <div class="section">
+      <div class="group-title">Mode &amp; Layar</div>
+      <div class="grid-2">
+        <button id="btnBefore" class="ctrl-btn" type="button" disabled>
+          <span>BEFORE MODE</span>
+          <small>Kirim "B"</small>
+        </button>
 
-      <button id="btnClick" class="ctrl-btn btn-click" type="button" disabled>
-        <span>KLIK / AKSI</span>
-        <small>Kirim "K" • Launch / Fire / Glitch</small>
-      </button>
+        <button id="btnNext" class="ctrl-btn" type="button" disabled>
+          <span>NEXT MODE</span>
+          <small>Kirim "N"</small>
+        </button>
+      </div>
 
       <button id="btnToggle" class="ctrl-btn btn-toggle" type="button" disabled>
         <span>TOGGLE LAYAR</span>
-        <small>Kirim "TOGGLE" • Layar ON/OFF</small>
+        <small>Kirim "TOGGLE" • Layar &amp; Backlight ON/OFF</small>
       </button>
     </div>
 
@@ -278,10 +283,10 @@
 
     const btnConnect  = document.getElementById("btnConnect");
     const btnLeft     = document.getElementById("btnLeft");
+    const btnClick    = document.getElementById("btnClick");
     const btnRight    = document.getElementById("btnRight");
     const btnBefore   = document.getElementById("btnBefore");
     const btnNext     = document.getElementById("btnNext");
-    const btnClick    = document.getElementById("btnClick");
     const btnToggle   = document.getElementById("btnToggle");
     const statusBadge = document.getElementById("statusBadge");
     const statusText  = document.getElementById("statusText");
@@ -295,10 +300,10 @@
       statusBadge.classList.toggle("connected", connected);
       statusText.textContent = connected ? "Terhubung" : "Terputus";
       btnLeft.disabled = !connected;
+      btnClick.disabled = !connected;
       btnRight.disabled = !connected;
       btnBefore.disabled = !connected;
       btnNext.disabled = !connected;
-      btnClick.disabled = !connected;
       btnToggle.disabled = !connected;
       btnConnect.textContent = connected ? "Putuskan BLE" : "Hubungkan BLE";
     }
@@ -372,10 +377,10 @@
     });
 
     btnLeft.addEventListener("click", () => sendCommand("L"));
+    btnClick.addEventListener("click", () => sendCommand("K"));
     btnRight.addEventListener("click", () => sendCommand("R"));
     btnBefore.addEventListener("click", () => sendCommand("B"));
     btnNext.addEventListener("click", () => sendCommand("N"));
-    btnClick.addEventListener("click", () => sendCommand("K"));
     btnToggle.addEventListener("click", () => sendCommand("TOGGLE"));
   </script>
 </body>
