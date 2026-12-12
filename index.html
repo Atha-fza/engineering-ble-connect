@@ -3,135 +3,346 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLE Connect — Engineering-BLE</title>
+  <title>Engineering-BLE Controller</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
+    :root {
+      --bg: #0b0f17;
+      --card: #131b2b;
+      --card-border: #23304a;
+      --text: #e6edf7;
+      --muted: #8fa0bc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
       min-height: 100vh;
-      background: #090d16;
-      color: #f8fafc;
+      background: radial-gradient(circle at top, #152238, var(--bg) 60%);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .card {
+
+    .panel {
       width: 100%;
-      max-width: 360px;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-      text-align: center;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.25rem;
-      color: #38bdf8;
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    .status {
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      color: #9ca3af;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
+
+    .title {
+      font-size: 1.15rem;
       font-weight: 700;
-      background: #1f2937;
-      color: #f87171;
+      letter-spacing: 0.2px;
     }
-    .connected .badge {
-      color: #4ade80;
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
-    button {
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      white-space: nowrap;
+    }
+
+    .status-badge.connected {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn-connect {
       width: 100%;
-      border: 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      margin-bottom: 18px;
+    }
+
+    .btn-connect:hover {
+      opacity: 0.95;
+    }
+
+    .btn-connect:active {
+      transform: scale(0.99);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ctrl-btn {
+      padding: 16px 14px;
       border-radius: 14px;
-      padding: 15px 18px;
-      font-size: 1rem;
+      border: 1px solid var(--card-border);
+      background: #1a253b;
+      color: var(--text);
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      background: #0284c7;
-      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    button:active {
-      transform: scale(0.98);
+
+    .ctrl-btn small {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
     }
-    .log {
-      margin-top: 16px;
-      font-size: 0.82rem;
-      color: #9ca3af;
-      line-height: 1.5;
-      word-break: break-word;
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: #22314e;
+      border-color: #3b527d;
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-click {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .btn-click:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.7);
+    }
+
+    .btn-toggle {
+      grid-column: 1 / -1;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .btn-toggle:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.7);
+    }
+
+    .log-box {
+      background: #0d131f;
+      border: 1px solid #1d283d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #b8c7e0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Engineering-BLE</h1>
-    <div id="statusWrap" class="status">Status: <span id="statusBadge" class="badge">Terputus</span></div>
-    <button id="connectBtn">Hubungkan Bluetooth</button>
-    <div id="logText" class="log">Buka lewat Google Chrome (HTTPS / localhost) lalu tekan tombol di atas.</div>
-  </div>
+  <main class="panel">
+    <div class="header">
+      <div>
+        <div class="title">Engineering-BLE</div>
+        <div class="subtitle">Kontrol Web Bluetooth ESP32-C3</div>
+      </div>
+      <div id="statusBadge" class="status-badge">
+        <span class="dot"></span>
+        <span id="statusText">Terputus</span>
+      </div>
+    </div>
+
+    <button id="btnConnect" class="btn-connect" type="button">
+      Hubungkan BLE
+    </button>
+
+    <div class="controls-grid">
+      <button id="btnNext" class="ctrl-btn" type="button" disabled>
+        <span>NEXT MODE</span>
+        <small>Kirim "N" • Ganti Mode</small>
+      </button>
+
+      <button id="btnClick" class="ctrl-btn btn-click" type="button" disabled>
+        <span>KLIK / AKSI</span>
+        <small>Kirim "K" • Launch / Fire / Glitch</small>
+      </button>
+
+      <button id="btnToggle" class="ctrl-btn btn-toggle" type="button" disabled>
+        <span>TOGGLE LAYAR</span>
+        <small>Kirim "TOGGLE" • Layar &amp; Backlight ON/OFF</small>
+      </button>
+    </div>
+
+    <div class="log-box">
+      <span id="logText">Siap menghubungkan ke Engineering-BLE...</span>
+    </div>
+
+    <p class="hint">
+      Gunakan browser berbasis Chromium (Chrome/Edge di desktop atau Android) melalui koneksi <strong>HTTPS</strong> atau <strong>localhost</strong>.
+    </p>
+  </main>
 
   <script>
-    const DEVICE_NAME = "Engineering-BLE";
-    const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const SERVICE_UUID     = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const CHAR_TOGGLE_UUID = "6e400004-b5a3-f393-e0a9-e50e24dcca9e";
+    const DEVICE_NAME      = "Engineering-BLE";
 
-    let deviceRef = null;
+    let bleDevice = null;
     let toggleChar = null;
 
-    const statusWrap = document.getElementById("statusWrap");
+    const btnConnect  = document.getElementById("btnConnect");
+    const btnNext     = document.getElementById("btnNext");
+    const btnClick    = document.getElementById("btnClick");
+    const btnToggle   = document.getElementById("btnToggle");
     const statusBadge = document.getElementById("statusBadge");
-    const connectBtn = document.getElementById("connectBtn");
-    const logText = document.getElementById("logText");
+    const statusText  = document.getElementById("statusText");
+    const logText     = document.getElementById("logText");
 
-    function updateUi(isConnected, nameText = DEVICE_NAME) {
-      statusWrap.classList.toggle("connected", isConnected);
-      statusBadge.textContent = isConnected ? "Terhubung" : "Terputus";
-      connectBtn.textContent = isConnected ? "Putuskan Bluetooth" : "Hubungkan Bluetooth";
-      logText.textContent = isConnected
-        ? `Tersambung ke ${nameText}.`
-        : "Belum tersambung ke perangkat BLE.";
+    function setLog(msg) {
+      logText.textContent = msg;
     }
 
-    connectBtn.addEventListener("click", async () => {
-      if (deviceRef && deviceRef.gatt.connected) {
-        deviceRef.gatt.disconnect();
-        return;
-      }
+    function setConnectedState(connected) {
+      statusBadge.classList.toggle("connected", connected);
+      statusText.textContent = connected ? "Terhubung" : "Terputus";
+      btnNext.disabled = !connected;
+      btnClick.disabled = !connected;
+      btnToggle.disabled = !connected;
+      btnConnect.textContent = connected ? "Putuskan BLE" : "Hubungkan BLE";
+    }
 
+    async function connectBle() {
       if (!navigator.bluetooth) {
-        logText.textContent = "Browser tidak mendukung Web Bluetooth. Gunakan Google Chrome.";
+        setLog("Browser ini tidak mendukung Web Bluetooth.");
         return;
       }
 
       try {
-        logText.textContent = `Mencari ${DEVICE_NAME}...`;
-        deviceRef = await navigator.bluetooth.requestDevice({
+        setLog("Mencari perangkat Engineering-BLE...");
+        bleDevice = await navigator.bluetooth.requestDevice({
           filters: [{ name: DEVICE_NAME }],
           optionalServices: [SERVICE_UUID]
         });
 
-        deviceRef.addEventListener("gattserverdisconnected", () => {
+        bleDevice.addEventListener("gattserverdisconnected", () => {
           toggleChar = null;
-          updateUi(false);
+          setConnectedState(false);
+          setLog("Perangkat BLE terputus.");
         });
 
-        const server = await deviceRef.gatt.connect();
+        setLog("Menyambungkan ke GATT Server...");
+        const server = await bleDevice.gatt.connect();
         const service = await server.getPrimaryService(SERVICE_UUID);
         toggleChar = await service.getCharacteristic(CHAR_TOGGLE_UUID);
 
-        updateUi(true, deviceRef.name || DEVICE_NAME);
-      } catch (error) {
-        logText.textContent = `Gagal / Dibatalkan: ${error.message}`;
+        setConnectedState(true);
+        setLog(`Terhubung ke ${bleDevice.name || DEVICE_NAME}`);
+      } catch (err) {
+        setLog(`Gagal terhubung: ${err.message || err}`);
+      }
+    }
+
+    function disconnectBle() {
+      if (bleDevice && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+      }
+      toggleChar = null;
+      setConnectedState(false);
+      setLog("Koneksi BLE ditutup.");
+    }
+
+    async function sendCommand(cmd) {
+      if (!toggleChar) {
+        setLog("Belum terhubung ke BLE.");
+        return;
+      }
+
+      try {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(cmd);
+        if (toggleChar.properties.write) {
+          await toggleChar.writeValue(data);
+        } else if (toggleChar.properties.writeWithoutResponse) {
+          await toggleChar.writeValueWithoutResponse(data);
+        }
+        setLog(`Terkirim: "${cmd}"`);
+      } catch (err) {
+        setLog(`Gagal kirim "${cmd}": ${err.message || err}`);
+      }
+    }
+
+    btnConnect.addEventListener("click", () => {
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+        disconnectBle();
+      } else {
+        connectBle();
       }
     });
+
+    btnNext.addEventListener("click", () => sendCommand("N"));
+    btnClick.addEventListener("click", () => sendCommand("K"));
+    btnToggle.addEventListener("click", () => sendCommand("TOGGLE"));
   </script>
 </body>
 </html>
