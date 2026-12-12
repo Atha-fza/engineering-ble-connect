@@ -121,12 +121,12 @@
     }
 
     .ctrl-btn {
-      padding: 16px 14px;
+      padding: 15px 12px;
       border-radius: 14px;
       border: 1px solid var(--card-border);
       background: #1a253b;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -137,9 +137,10 @@
     }
 
     .ctrl-btn small {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 500;
       color: var(--muted);
+      text-align: center;
     }
 
     .ctrl-btn:hover:not(:disabled) {
@@ -154,6 +155,16 @@
     .ctrl-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .btn-dir {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .btn-dir:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.65);
     }
 
     .btn-click {
@@ -217,6 +228,16 @@
     </button>
 
     <div class="controls-grid">
+      <button id="btnLeft" class="ctrl-btn btn-dir" type="button" disabled>
+        <span>KIRI</span>
+        <small>Kirim "L" • Geser Kiri / Mode</small>
+      </button>
+
+      <button id="btnRight" class="ctrl-btn btn-dir" type="button" disabled>
+        <span>KANAN</span>
+        <small>Kirim "R" • Geser Kanan / Mode</small>
+      </button>
+
       <button id="btnBefore" class="ctrl-btn" type="button" disabled>
         <span>BEFORE MODE</span>
         <small>Kirim "B" • Mode Sebelumnya</small>
@@ -256,6 +277,8 @@
     let toggleChar = null;
 
     const btnConnect  = document.getElementById("btnConnect");
+    const btnLeft     = document.getElementById("btnLeft");
+    const btnRight    = document.getElementById("btnRight");
     const btnBefore   = document.getElementById("btnBefore");
     const btnNext     = document.getElementById("btnNext");
     const btnClick    = document.getElementById("btnClick");
@@ -271,6 +294,8 @@
     function setConnectedState(connected) {
       statusBadge.classList.toggle("connected", connected);
       statusText.textContent = connected ? "Terhubung" : "Terputus";
+      btnLeft.disabled = !connected;
+      btnRight.disabled = !connected;
       btnBefore.disabled = !connected;
       btnNext.disabled = !connected;
       btnClick.disabled = !connected;
@@ -346,6 +371,8 @@
       }
     });
 
+    btnLeft.addEventListener("click", () => sendCommand("L"));
+    btnRight.addEventListener("click", () => sendCommand("R"));
     btnBefore.addEventListener("click", () => sendCommand("B"));
     btnNext.addEventListener("click", () => sendCommand("N"));
     btnClick.addEventListener("click", () => sendCommand("K"));
